@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Grade 7 Science Worksheet | 30 Questions | Auto-Grading + Word Report</title>
+    <!-- Chart.js for bar chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome for vivid icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: #eef2f7;
+            color: #1e2f3a;
+            padding: 1.8rem;
+        }
+        .worksheet-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 2rem;
+        }
+        h1 {
+            font-size: 2rem;
+            color: #1e4a6e;
+            border-left: 8px solid #f4b842;
+            padding-left: 1.2rem;
+            margin-bottom: 0.3rem;
+        }
+        .subhead {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            color: #2c5a7a;
+        }
+        .info-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: #f4f8fc;
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            margin-bottom: 1.8rem;
+            gap: 1rem;
+        }
+        .student-fields input {
+            font-family: 'Times New Roman', Times, serif;
+            padding: 0.4rem 0.8rem;
+            border-radius: 2rem;
+            border: 1px solid #cbdde9;
+            margin: 0 0.3rem;
+        }
+        .timer-box {
+            background: #1e3a4d;
+            color: #ffde9c;
+            font-family: monospace;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 0.2rem 1.2rem;
+            border-radius: 2rem;
+        }
+        button.submit-btn {
+            background: #f4b842;
+            border: none;
+            padding: 0.5rem 1.6rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button.submit-btn:hover {
+            background: #e0a02e;
+        }
+        .data-ref {
+            background: #fef7e8;
+            padding: 1rem 1.5rem;
+            border-radius: 1.5rem;
+            margin: 1.5rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+        .data-table {
+            border-collapse: collapse;
+            background: white;
+            margin: 0.5rem 0;
+            width: auto;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #bbb;
+            padding: 6px 12px;
+            text-align: center;
+        }
+        .chart-box {
+            width: 280px;
+        }
+        canvas {
+            max-height: 180px;
+        }
+        h2 {
+            font-size: 1.6rem;
+            color: #1e4a6e;
+            margin-top: 1.8rem;
+            border-bottom: 2px solid #f4c542;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+        .question-grid {
+            margin: 1.2rem 0;
+        }
+        .mcq-item {
+            background: #fefefe;
+            border-left: 5px solid #f4b842;
+            margin-bottom: 1.2rem;
+            padding: 0.7rem 1rem;
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .question-text {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-left: 1rem;
+        }
+        .options label {
+            background: #f0f4f9;
+            padding: 0.2rem 0.9rem;
+            border-radius: 2rem;
+            cursor: pointer;
+        }
+        .short-item {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.5rem;
+        }
+        .short-item label {
+            font-weight: 600;
+            min-width: 180px;
+        }
+        .short-item input {
+            font-family: 'Times New Roman', Times, serif;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            border: 1px solid #ccc;
+            width: 220px;
+        }
+        .score-summary {
+            background: #e9f3fa;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #4a627a;
+        }
+        @media (max-width: 700px) {
+            .worksheet-container { padding: 1rem; }
+            .options { flex-direction: column; gap: 0.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="worksheet-container">
+    <h1><i class="fas fa-flask"></i> Lesson 1 — Student Worksheet</h1>
+    <div class="subhead">Grade 7 Thai Bilingual · Part A: 15 MCQs | Part B: 15 Short Answer (1–2 words)</div>
+    
+    <div class="info-bar">
+        <div class="student-fields">
+            <input type="text" id="studentName" placeholder="Name / ชื่อ">
+            <input type="text" id="studentClass" placeholder="Class / ห้อง">
+            <input type="text" id="studentDate" placeholder="Date">
+        </div>
+        <div class="timer-box" id="timerDisplay">20:00</div>
+        <button class="submit-btn" id="submitWorksheetBtn"><i class="fas fa-check-double"></i> Submit & Get Report</button>
+    </div>
+
+    <!-- Reference tables and chart for Q11, Q12 (vivid) -->
+    <div class="data-ref">
+        <div>
+            <strong>📊 Table — Plant Growth (Q11)</strong>
+            <table class="data-table">
+                <tr><th>Day</th><th>Height (cm)</th></tr>
+                <tr><td>1</td><td>2</td></tr>
+                <tr><td>3</td><td>4</td></tr>
+                <tr><td>5</td><td>6</td></tr>
+            </table>
+            <em>Pattern: +2 cm every 2 days</em>
+        </div>
+        <div>
+            <strong>📊 Table — AI Use by Sector (Q12)</strong>
+            <table class="data-table">
+                <tr><th>Sector</th><th>% Use</th></tr>
+                <tr><td>Healthcare</td><td>40%</td></tr>
+                <tr><td>Transport</td><td>25%</td></tr>
+                <tr><td>Education</td><td>20%</td></tr>
+                <tr><td>Other</td><td>15%</td></tr>
+            </table>
+        </div>
+        <div class="chart-box">
+            <canvas id="aiBarChart" width="250" height="150"></canvas>
+            <p style="font-size:0.7rem; text-align:center;">AI Use by Sector (Bar Chart)</p>
+        </div>
+    </div>
+
+    <!-- PART A: 15 MCQs -->
+    <h2><i class="fas fa-check-circle"></i> Part A — Multiple Choice (15 items, 1 mark each)</h2>
+    <div id="mcqContainer" class="question-grid"></div>
+
+    <!-- PART B: 15 Short Answer -->
+    <h2><i class="fas fa-pen-alt"></i> Part B — Short Open-Ended (1–2 words, 15 items, 1 mark each)</h2>
+    <div id="shortContainer" class="question-grid"></div>
+
+    <div class="score-summary" id="scorePreview" style="display: none;"></div>
+</div>
+<footer>⏱️ 20‑minute timer • Auto‑grading + downloadable Word report with strengths, weaknesses & areas for improvement</footer>
+
+<script>
+    // ---------- MCQ DATA (15 questions) ----------
+    const mcqQuestions = [
+        { text: "Science is the study of ___ and the behavior of natural things.", options: ["Magic", "Nature", "Money", "Fashion"], correct: "B", bloom: "Remember" },
+        { text: "Which person improved the telescope?", options: ["Newton", "Galileo Galilei", "Edison", "Tesla"], correct: "B", bloom: "Remember" },
+        { text: "The first step of the scientific process is:", options: ["Conclusion", "Experiment", "Observation & Problem", "Publishing"], correct: "C", bloom: "Remember" },
+        { text: "A 'testable prediction' is called a:", options: ["Theory", "Hypothesis", "Conclusion", "Guess"], correct: "B", bloom: "Remember" },
+        { text: "Marie Curie is famous for her work on:", options: ["Gravity", "Light Bulbs", "Radioactivity", "Aviation"], correct: "C", bloom: "Remember" },
+        { text: "Edison invented the:", options: ["Telephone", "Airplane", "Light Bulb", "Telescope"], correct: "C", bloom: "Remember" },
+        { text: "The Wright Brothers invented the:", options: ["Telephone", "Airplane", "Telescope", "Press"], correct: "B", bloom: "Remember" },
+        { text: "Which is QUANTITATIVE data?", options: ["Red color", "Sweet smell", "12 cm tall", "Soft texture"], correct: "C", bloom: "Apply" },
+        { text: "Tesla is famous for ___ current.", options: ["Alternating", "Direct", "Static", "Reverse"], correct: "A", bloom: "Remember" },
+        { text: "CRISPR is mainly used to:", options: ["Build cars", "Edit DNA", "Print books", "Cook food"], correct: "B", bloom: "Understand" },
+        { text: "Look at the table: Day1=2cm, Day3=4cm, Day5=6cm. What will Day 7 likely be?", options: ["6 cm", "7 cm", "8 cm", "10 cm"], correct: "C", bloom: "Analyze" },
+        { text: "Bar chart: Healthcare 40%, Transport 25%, Education 20%, Other 15%. The SECOND highest is:", options: ["Healthcare", "Transport", "Education", "Other"], correct: "B", bloom: "Analyze" },
+        { text: "Gutenberg's invention helped to:", options: ["Travel faster", "Build planes", "Spread books & knowledge", "Light homes"], correct: "C", bloom: "Understand" },
+        { text: "Which is the BEST scientific attitude?", options: ["Believe everything", "Be curious & ask why", "Refuse new ideas", "Trust rumors"], correct: "B", bloom: "Apply (A)" },
+        { text: "AI can help scientists with ALL EXCEPT:", options: ["Drug discovery", "Climate modeling", "Replacing evidence", "Personalized medicine"], correct: "C", bloom: "Understand" }
+    ];
+
+    // Short answer data: question text, expected answer (normalized, case-insensitive flexible)
+    const shortData = [
+        { text: "The study of nature and natural behavior is called ___ .", expected: "science", aliases: ["science"] },
+        { text: "A testable prediction is called a ___ .", expected: "hypothesis", aliases: ["hypothesis"] },
+        { text: "Who improved the telescope? (1 name)", expected: "galileo", aliases: ["galileo", "galileo galilei"] },
+        { text: "Who invented the light bulb? (1 name)", expected: "edison", aliases: ["edison", "thomas edison"] },
+        { text: "Who invented the airplane? (1–2 words)", expected: "wright brothers", aliases: ["wright brothers", "wright", "the wright brothers"] },
+        { text: "Name one type of MODERN advancement mentioned in Lesson 1 (1 word).", expected: "ai", aliases: ["ai", "crispr", "artificial intelligence"] },
+        { text: "Data that is measured in NUMBERS is called ___ .", expected: "quantitative", aliases: ["quantitative"] },
+        { text: "Data described in WORDS is called ___ .", expected: "qualitative", aliases: ["qualitative"] },
+        { text: "The final step of the scientific process is the ___ .", expected: "conclusion", aliases: ["conclusion"] },
+        { text: "Tesla developed ___ Current. (1 word)", expected: "alternating", aliases: ["alternating"] },
+        { text: "An explanation NOT based on evidence is called a ___ .", expected: "superstition", aliases: ["superstition"] },
+        { text: "The tool used to edit DNA precisely is ___ .", expected: "crispr", aliases: ["crispr"] },
+        { text: "A new device created by a person is a/an ___ .", expected: "invention", aliases: ["invention"] },
+        { text: "Newton is famous for the Laws of ___ .", expected: "motion", aliases: ["motion"] },
+        { text: "Einstein's famous theory is the Theory of ___ .", expected: "relativity", aliases: ["relativity"] }
+    ];
+
+    // Render MCQ
+    const mcqContainer = document.getElementById("mcqContainer");
+    function renderMCQ() {
+        let html = '';
+        mcqQuestions.forEach((q, idx) => {
+            const qNum = idx+1;
+            html += `<div class="mcq-item" data-qid="mcq${qNum}">
+                        <div class="question-text">${qNum}. ${q.text}</div>
+                        <div class="options">`;
+            q.options.forEach((opt, optIdx) => {
+                const letter = String.fromCharCode(65+optIdx);
+                html += `<label><input type="radio" name="mcq${qNum}" value="${letter}"> ${letter}. ${opt}</label>`;
+            });
+            html += `</div></div>`;
+        });
+        mcqContainer.innerHTML = html;
+    }
+    renderMCQ();
+
+    // Render short answer inputs
+    const shortContainer = document.getElementById("shortContainer");
+    function renderShort() {
+        let html = '';
+        shortData.forEach((item, idx) => {
+            const qNum = idx+1;
+            html += `<div class="short-item">
+                        <label>${qNum}. ${item.text}</label>
+                        <input type="text" id="short${qNum}" placeholder="Your answer (1–2 words)">
+                    </div>`;
+        });
+        shortContainer.innerHTML = html;
+    }
+    renderShort();
+
+    // Initialize bar chart (AI Use)
+    const ctx = document.getElementById('aiBarChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Healthcare', 'Transport', 'Education', 'Other'],
+            datasets: [{ label: 'AI Use (%)', data: [40, 25, 20, 15], backgroundColor: '#f4b842', borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+    });
+
+    // Timer 20 minutes (1200 seconds)
+    let timeLeft = 20 * 60;
+    let timerInterval = null;
+    const timerDisplay = document.getElementById("timerDisplay");
+    function updateTimerDisplay() {
+        let mins = Math.floor(timeLeft / 60);
+        let secs = timeLeft % 60;
+        timerDisplay.innerText = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timerDisplay.innerText = "00:00";
+            alert("⏰ Time is up! Submitting your worksheet for grading.");
+            submitWorksheet(true);
+        }
+    }
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (timeLeft > 0) {
+                timeLeft--;
+                updateTimerDisplay();
+            } else {
+                clearInterval(timerInterval);
+            }
+        }, 1000);
+    }
+    startTimer();
+
+    // Helper: get MCQ answers
+    function getMCQAnswers() {
+        let answers = [];
+        for (let i = 1; i <= mcqQuestions.length; i++) {
+            let selected = document.querySelector(`input[name="mcq${i}"]:checked`);
+            answers.push(selected ? selected.value : null);
+        }
+        return answers;
+    }
+
+    // Helper: get short answers (trim, lowerCase)
+    function getShortAnswers() {
+        let answers = [];
+        for (let i = 1; i <= shortData.length; i++) {
+            let input = document.getElementById(`short${i}`);
+            let val = input ? input.value.trim().toLowerCase() : "";
+            answers.push(val);
+        }
+        return answers;
+    }
+
+    // Grade short answers with flexible matching
+    function gradeShort(userAnswers) {
+        let results = [];
+        for (let i = 0; i < shortData.length; i++) {
+            const expected = shortData[i].expected;
+            const userAns = userAnswers[i];
+            const possible = [expected, ...shortData[i].aliases];
+            let isCorrect = false;
+            for (let p of possible) {
+                if (userAns === p || (p.includes(" ") && userAns === p) || (userAns.length > 0 && p === userAns)) {
+                    isCorrect = true;
+                    break;
+                }
+            }
+            // special: for "wright brothers" allow "wright brothers" or "wright"
+            if (!isCorrect && (expected === "wright brothers") && (userAns === "wright" || userAns === "brothers")) isCorrect = true;
+            if (!isCorrect && (expected === "ai") && (userAns === "artificial intelligence")) isCorrect = true;
+            results.push({ isCorrect, userAnswer: userAns || "(blank)", expected: shortData[i].expected });
+        }
+        return results;
+    }
+
+    // Generate detailed report (Word doc)
+    function generateWordReport(studentName, studentClass, studentDate, mcqAnswers, shortResults, mcqScore, shortScore, totalScore, maxTotal, strengths, weaknesses, improvement) {
+        let mcqRows = "";
+        for (let i = 0; i < mcqQuestions.length; i++) {
+            const user = mcqAnswers[i] || "Not answered";
+            const correct = mcqQuestions[i].correct;
+            const isCorrect = (user === correct);
+            mcqRows += `<tr><td>${i+1}</td><td>${mcqQuestions[i].text.substring(0,70)}</td><td>${user}</td><td>${correct}</td><td>${isCorrect ? "✓" : "✗"}</td><td>${mcqQuestions[i].bloom}</td></tr>`;
+        }
+        let shortRows = "";
+        for (let i = 0; i < shortResults.length; i++) {
+            const sr = shortResults[i];
+            shortRows += `<tr><td>${i+1}</td><td>${shortData[i].text}</td><td>${sr.userAnswer}</td><td>${sr.expected}</td><td>${sr.isCorrect ? "✓" : "✗"}</td><td>Recall</td></tr>`;
+        }
+        const strengthsHtml = strengths.map(s => `<li>${s}</li>`).join('');
+        const weaknessesHtml = weaknesses.map(w => `<li>${w}</li>`).join('');
+        return `<!DOCTYPE html>
+        <html>
+        <head><meta charset="UTF-8"><title>Science Worksheet Grading Report</title>
+        <style>body { font-family: 'Times New Roman', Times, serif; margin: 2rem; } h1 { color: #1e4a6e; } table { border-collapse: collapse; width:100%; margin:1rem 0; } th,td { border:1px solid #999; padding: 6px; } .summary { background: #f9f3e0; padding:1rem; }</style>
+        </head>
+        <body>
+        <h1>📘 Grade 7 Science: Lesson 1 Worksheet Report</h1>
+        <p><strong>Name:</strong> ${studentName} &nbsp; | <strong>Class:</strong> ${studentClass} &nbsp; | <strong>Date:</strong> ${studentDate}</p>
+        <div class="summary"><strong>Total Score:</strong> ${totalScore} / ${maxTotal} (${Math.round((totalScore/maxTotal)*100)}%)<br>
+        <strong>Part A (MCQ):</strong> ${mcqScore}/15 &nbsp; | <strong>Part B (Short):</strong> ${shortScore}/15<br>
+        <strong>Strengths:</strong> <ul>${strengthsHtml}</ul>
+        <strong>Areas for Improvement:</strong> <ul>${weaknessesHtml}</ul>
+        <strong>📌 Recommendation:</strong> ${improvement}</div>
+        <h2>Question-by-Question Analysis (MCQ)</h2>
+        <table><thead><tr><th>#</th><th>Question</th><th>Your Answer</th><th>Correct</th><th>Result</th><th>Bloom</th></tr></thead><tbody>${mcqRows}</tbody></table>
+        <h2>Short Answer Analysis</h2>
+        <table><thead><tr><th>#</th><th>Question</th><th>Your Answer</th><th>Expected</th><th>Result</th><th>Type</th></tr></thead><tbody>${shortRows}</tbody></table>
+        <p><em>Keep practicing science concepts: evidence, scientific method, and key inventions.</em></p>
+        </body></html>`;
+    }
+
+    // Submit and generate report
+    function submitWorksheet(isTimeout = false) {
+        if (timerInterval) clearInterval(timerInterval);
+        const studentName = document.getElementById("studentName").value.trim() || "Anonymous";
+        const studentClass = document.getElementById("studentClass").value.trim() || "Not specified";
+        const studentDate = document.getElementById("studentDate").value.trim() || new Date().toLocaleDateString();
+        
+        const mcqUserAnswers = getMCQAnswers();
+        let mcqCorrect = 0;
+        mcqUserAnswers.forEach((ans, idx) => {
+            if (ans === mcqQuestions[idx].correct) mcqCorrect++;
+        });
+        
+        const shortUserRaw = getShortAnswers();
+        const shortGraded = gradeShort(shortUserRaw);
+        let shortCorrect = shortGraded.filter(s => s.isCorrect).length;
+        
+        const totalScore = mcqCorrect + shortCorrect;
+        const maxTotal = 30;
+        const percent = Math.round((totalScore/maxTotal)*100);
+        
+        // Strengths & Weaknesses analysis
+        let strengths = [], weaknesses = [];
+        if (mcqCorrect >= 12) strengths.push(`MCQ section: ${mcqCorrect}/15 correct (good recall)`);
+        else weaknesses.push(`MCQ accuracy ${mcqCorrect}/15; review basic definitions and scientists.`);
+        if (shortCorrect >= 12) strengths.push(`Short answers: ${shortCorrect}/15 – strong vocabulary retention.`);
+        else weaknesses.push(`Short answers: only ${shortCorrect}/15 correct; focus on key terms (hypothesis, quantitative, CRISPR, etc.).`);
+        
+        // Identify specific weak topics from missed MCQs
+        let missedTopics = [];
+        mcqUserAnswers.forEach((ans, idx) => {
+            if (ans !== mcqQuestions[idx].correct) {
+                const qText = mcqQuestions[idx].text;
+                if (qText.includes("quantitative")) missedTopics.push("data types (quantitative/qualitative)");
+                else if (qText.includes("scientific process")) missedTopics.push("steps of scientific process");
+                else if (qText.includes("invented")) missedTopics.push("inventors and inventions");
+                else missedTopics.push(mcqQuestions[idx].text.split("?")[0].substring(0,30));
+            }
+        });
+        let improvementMsg = "Review the lesson note: scientific method, famous scientists (Galileo, Newton, Curie, Edison), data types, and modern tools (AI, CRISPR). ";
+        if (missedTopics.length > 0) improvementMsg += `Focus on: ${[...new Set(missedTopics)].slice(0,3).join(", ")}.`;
+        if (totalScore >= 27) improvementMsg = "Excellent work! You have a strong command of the material. Keep exploring real-world science applications.";
+        else if (totalScore >= 21) improvementMsg = "Good effort! Strengthen your understanding of short-answer vocabulary and data interpretation.";
+        
+        // generate Word download
+        const reportHtml = generateWordReport(studentName, studentClass, studentDate, mcqUserAnswers, shortGraded, mcqCorrect, shortCorrect, totalScore, maxTotal, strengths, weaknesses, improvementMsg);
+        const blob = new Blob([reportHtml], { type: "application/msword" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `Science_Worksheet_Report_${studentName.replace(/\s/g, "_")}.doc`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        
+        // Show score preview on page
+        const previewDiv = document.getElementById("scorePreview");
+        previewDiv.style.display = "block";
+        previewDiv.innerHTML = `<i class="fas fa-chart-line"></i> <strong>Score: ${totalScore}/${maxTotal} (${percent}%)</strong><br>
+        ✅ Part A (MCQ): ${mcqCorrect}/15 &nbsp; | 📝 Part B (Short): ${shortCorrect}/15<br>
+        💡 ${improvementMsg}<br>
+        <em>Report downloaded automatically. Check your downloads folder.</em>`;
+        
+        // disable inputs after submit
+        document.querySelectorAll('input[type="radio"], .short-item input').forEach(el => el.disabled = true);
+        document.getElementById("submitWorksheetBtn").disabled = true;
+        if (isTimeout) alert("Time's up! Your worksheet has been graded and report downloaded.");
+    }
+    
+    document.getElementById("submitWorksheetBtn").addEventListener("click", () => submitWorksheet(false));
+</script>
+</body>
+</html>
